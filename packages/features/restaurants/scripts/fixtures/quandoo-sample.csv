@@ -1,0 +1,7 @@
+reservation_id,starts_at,party_size,first_name,last_name,guest_email,guest_phone,status,special_requests
+QDO-10001,2026-06-15T19:00:00,4,Anna,Schmidt,anna.schmidt@example.de,+49 30 1234001,confirmed,Tisch am Fenster
+QDO-10002,2026-06-15T20:30:00,2,Lukas,Becker,lukas.becker@example.de,+49 30 1234002,confirmed,Geburtstag
+QDO-10003,2026-06-16T12:30:00,6,Maria,Hoffmann,maria.h@example.de,+49 30 1234003,seated,
+QDO-10004,2026-06-16T18:00:00,3,Tom,Wagner,tom.wagner@example.de,+49 30 1234004,no_show,
+QDO-10005,2026-06-17T19:45:00,5,Sophie,Bauer,sophie.bauer@example.de,+49 30 1234005,cancelled,Glutenfrei
+QDO-10006,2026-06-17T20:15:00,2,Felix,Krause,felix.k@example.de,+49 30 1234006,confirmed,"Anniversary, Champagner bitte"

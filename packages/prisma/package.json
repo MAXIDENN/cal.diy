@@ -22,7 +22,10 @@
     "seed-app-store": "ts-node --transpile-only ../../scripts/seed-app-store.ts",
     "delete-app": "ts-node --transpile-only ./delete-app.ts",
     "seed-basic": "ts-node --transpile-only ../../scripts/seed.ts",
-    "seed-pbac": "ts-node --transpile-only ../../scripts/seed-pbac-organization.ts"
+    "seed-pbac": "ts-node --transpile-only ../../scripts/seed-pbac-organization.ts",
+    "restaurants:smoke-test": "node --env-file=../../.env --require ts-node/register/transpile-only ../features/restaurants/scripts/smoke-test.ts",
+    "restaurants:import-quandoo": "node --env-file=../../.env --require ts-node/register/transpile-only ../features/restaurants/scripts/import-quandoo.ts",
+    "restaurants:verify-i18n": "node --require ts-node/register/transpile-only ../features/restaurants/scripts/verify-i18n.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "6.16.1",

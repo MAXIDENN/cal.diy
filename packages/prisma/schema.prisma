@@ -619,6 +619,7 @@ model Team {
   agents                 Agent[]
   bookingReports         BookingReport[]
   wrongAssignmentReports WrongAssignmentReport[]
+  restaurant             Restaurant?
 
   features TeamFeatures[]
 
@@ -2848,4 +2849,125 @@ model AttributeSyncFieldMapping {
 
   @@unique([integrationAttributeSyncId, attributeId])
   @@index([integrationAttributeSyncId])
+}
+
+enum RestaurantReservationStatus {
+  PENDING    @map("pending")
+  CONFIRMED  @map("confirmed")
+  SEATED     @map("seated")
+  COMPLETED  @map("completed")
+  NO_SHOW    @map("no_show")
+  CANCELLED  @map("cancelled")
+  WAITLISTED @map("waitlisted")
+}
+
+enum RestaurantReservationSource {
+  DIRECT         @map("direct")
+  WEBSITE        @map("website")
+  PHONE          @map("phone")
+  WALK_IN        @map("walk_in")
+  IMPORT_QUANDOO @map("import_quandoo")
+  IMPORT_RESMIO  @map("import_resmio")
+  IMPORT_OTHER   @map("import_other")
+}
+
+enum RestaurantTableShape {
+  ROUND     @map("round")
+  SQUARE    @map("square")
+  RECTANGLE @map("rectangle")
+}
+
+model Restaurant {
+  id          String  @id @default(uuid())
+  teamId      Int     @unique
+  team        Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  name        String
+  slug        String  @unique
+  timezone    String  @default("Europe/Berlin")
+  currency    String  @default("EUR")
+  address     String?
+  city        String?
+  postalCode  String?
+  country     String  @default("DE")
+  phone       String?
+  email       String?
+  websiteUrl  String?
+  description String?
+
+  sections     RestaurantSection[]
+  reservations RestaurantReservation[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([slug])
+}
+
+model RestaurantSection {
+  id           String     @id @default(uuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name         String
+  displayOrder Int        @default(0)
+
+  tables RestaurantTable[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([restaurantId, name])
+  @@index([restaurantId])
+}
+
+model RestaurantTable {
+  id           String               @id @default(uuid())
+  sectionId    String
+  section      RestaurantSection    @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  name         String
+  minPartySize Int                  @default(1)
+  maxPartySize Int
+  shape        RestaurantTableShape @default(SQUARE)
+  displayOrder Int                  @default(0)
+  positionX    Float?
+  positionY    Float?
+  isCombinable Boolean              @default(true)
+  isActive     Boolean              @default(true)
+
+  reservations RestaurantReservation[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([sectionId, name])
+  @@index([sectionId])
+}
+
+model RestaurantReservation {
+  id              String                      @id @default(uuid())
+  restaurantId    String
+  restaurant      Restaurant                  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  tableId         String?
+  table           RestaurantTable?            @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  startTime       DateTime
+  endTime         DateTime
+  partySize       Int
+  guestName       String
+  guestEmail      String?
+  guestPhone      String?
+  status          RestaurantReservationStatus @default(PENDING)
+  source          RestaurantReservationSource @default(DIRECT)
+  specialRequests String?
+  internalNotes   String?
+  depositCents    Int?
+  depositCurrency String?
+  // Externer Referenz-Identifier (z.B. Quandoo-/resmio-ID nach Import)
+  externalRef     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([restaurantId, startTime])
+  @@index([tableId, startTime])
+  @@index([status])
+  @@index([externalRef])
 }
